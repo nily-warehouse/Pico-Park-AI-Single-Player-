@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pico Park</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game-root">
+    <canvas id="game-canvas" aria-label="Pico Park game canvas"></canvas>
+  </main>
+
+  <script type="module">
+    import { GameEngine } from './gameEngine.js';
+    import { level1 } from './level1.js';
+    import { UIController } from './UIController.js';
+
+    const params = new URLSearchParams(window.location.search);
+
+    // Human mode:
+    // index.html?play=1
+    const interactive =
+      params.get('play') === '1';
+
+    const engine = new GameEngine(level1);
+    const ui = new UIController({
+      canvas: document.getElementById('game-canvas'),
+      engine,
+      interactive,
+    });
+
+    window.game = {
+      engine,
+      ui,
+    };
+
+    ui.start();
+  </script>
+</body>
+</html>
