@@ -87,6 +87,7 @@ export class GameEngine {
       return this._transition(0, this.status === "won", false);
     }
 
+    const previousX = this.player.x;
     this._applyAction(action);
     this._integratePhysics();
     this._resolveTileInteractions();
@@ -101,9 +102,12 @@ export class GameEngine {
       reward += 10.0;
       terminated = true;
     } else if (this.status === "dead") {
-      reward -= 10.0;
+      reward -= 50.0;
       terminated = true;
     } else {
+      // Reward actual progress to the right, including while jumping.
+      reward += Math.max(0, this.player.x - previousX) * 1;
+
       // Dense shaping: reward getting closer to the goal.
       const dist = this._distanceToGoal();
       reward += (this._prevGoalDist - dist) * 0.1;
