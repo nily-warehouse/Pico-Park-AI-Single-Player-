@@ -63,6 +63,7 @@ export class UIController {
     this._prepareFrame();
     this._drawWorld(state);
     this._drawPlayer(state.player);
+    this._drawStatusMessage(state.status);
   }
 
   _loop(now) {
@@ -269,6 +270,21 @@ export class UIController {
     ctx.lineWidth = 2;
     ctx.strokeStyle = COLORS.playerStroke;
     ctx.stroke();
+  }
+
+  _drawStatusMessage(status) {
+    if (status === 'playing') return;
+
+    this.ctx.fillStyle = '#222222';
+    this.ctx.font = 'bold 20px sans-serif';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'middle';
+    this.ctx.fillText(
+      status === 'won' ? 'You win!' : 'You lose!',
+      this.logicalWidth / 2,
+      this.logicalHeight / 2
+    );
+    this.ctx.textAlign = 'start';
   }
 
   _roundedRect(x, y, width, height, radii) {
