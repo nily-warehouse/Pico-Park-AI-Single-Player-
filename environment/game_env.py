@@ -10,7 +10,7 @@ import time
 class PicoParkEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, bridge_path="bridge.mjs", node_bin="node", view_radius=2):
+    def __init__(self, bridge_path="bridge.mjs", node_bin="node", view_radius=2, level=1):
         super().__init__()
         if isinstance(view_radius, bool) or not isinstance(
             view_radius, (int, np.integer)
@@ -18,11 +18,14 @@ class PicoParkEnv(gym.Env):
             raise TypeError("view_radius must be a non-negative integer")
         if view_radius < 0:
             raise ValueError("view_radius must be a non-negative integer")
+        if level not in [1, 2, 3]:
+            raise ValueError("possibe levels: 1, 2, 3")
 
         self.view_radius = int(view_radius)
+        self.level = level
         # Launch the Node bridge as a long-lived subprocess.
         self.proc = subprocess.Popen(
-            [node_bin, bridge_path, str(self.view_radius)],
+            [node_bin, bridge_path, str(self.view_radius), str(level)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,

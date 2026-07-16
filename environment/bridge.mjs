@@ -1,8 +1,17 @@
 import { GameEngine, ACTION_COUNT, TILE } from "../src/gameEngine.js";
-import { level1 } from "../src/level1.js";
+import { level1, level2, level3 } from "../src/levels.js";
 
 const viewRadius = process.argv[2] === undefined ? 2 : Number(process.argv[2]);
-const engine = new GameEngine(level1, { viewRadius });
+const levelNumber = process.argv[3] === undefined ? 1 : Number(process.argv[3]);
+
+let engine = NaN
+if (levelNumber == 3) {
+  engine = new GameEngine(level3, { viewRadius });
+} else if (levelNumber == 2) {
+  engine = new GameEngine(level2, { viewRadius });
+} else {
+  engine = new GameEngine(level1, { viewRadius });
+}
 
 const send = (obj) => process.stdout.write(JSON.stringify(obj) + "\n");
 

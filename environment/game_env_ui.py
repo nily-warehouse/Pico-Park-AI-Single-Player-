@@ -13,11 +13,13 @@ class PicoParkEnvUI(gym.Env):
         view_radius: int = 2,
         render_mode: str = "human",
         headless: bool = False,
+        level: int = 1
     ):
         super().__init__()
         self.url = url
         self.view_radius = view_radius
         self.render_mode = render_mode
+        self.level = level
 
         # --- Launch browser ---
         self._pw = sync_playwright().start()
@@ -25,7 +27,7 @@ class PicoParkEnvUI(gym.Env):
         self._page = self._browser.new_page()
 
         # Load game page (no ?play=1 → AI mode, UI renders but doesn't drive engine)
-        self._page.goto(f"{url}/index.html")
+        self._page.goto(f"{url}/index.html?lvl={str(level)}")
 
         self._page.wait_for_function("() => typeof window.game !== 'undefined'")
 

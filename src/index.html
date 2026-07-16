@@ -13,26 +13,40 @@
 
   <script type="module">
     import { GameEngine, ACTION_COUNT, TILE } from './gameEngine.js';
-    import { level1 } from './level1.js';
     import { UIController } from './UIController.js';
 
     const params = new URLSearchParams(window.location.search);
 
     // Human mode:
-    // index.html?play=1
-    const interactive =
-      params.get('play') === '1';
+    // ...?play=1
+    const interactive = params.get('play') === '1';
 
-    const engine = new GameEngine(level1);
+    // Level selector:
+    // ...?lvl=1
+    const selectedLevel = params.get('lvl');
+
+    import { level1, level2, level3 } from './levels.js'
+
+    let engine = NaN;
+    if (selectedLevel == '3') {
+      engine = new GameEngine(level3);
+    } 
+    else if (selectedLevel == '2') {
+      engine = new GameEngine(level2);
+    }
+    else {
+      engine = new GameEngine(level1);
+    }
+
     const ui = new UIController({
       canvas: document.getElementById('game-canvas'),
       engine,
       interactive,
     });
-
     window.game = { engine, ui, ACTION_COUNT, TILE };
 
     ui.start();
+
   </script>
 </body>
 </html>
