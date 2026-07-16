@@ -12,7 +12,7 @@
   </main>
 
   <script type="module">
-    import { GameEngine } from './gameEngine.js';
+    import { GameEngine, ACTION_COUNT, TILE } from './gameEngine.js';
     import { level1 } from './level1.js';
     import { UIController } from './UIController.js';
 
@@ -30,10 +30,7 @@
       interactive,
     });
 
-    window.game = {
-      engine,
-      ui,
-    };
+    window.game = { engine, ui, ACTION_COUNT, TILE };
 
     ui.start();
   </script>
