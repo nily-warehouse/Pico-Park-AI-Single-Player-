@@ -31,6 +31,7 @@ const DEFAULTS = Object.freeze({
   playerW: 24,
   playerH: 28,
   maxSteps: 2000, // episode time limit (truncation)
+  viewRadius: 10,
 });
 
 export class GameEngine {
@@ -249,24 +250,40 @@ export class GameEngine {
   // ---------------------------------------------------------------
 
   /**
-   * Flat numeric observation for RL. Keep this stable; the gym
-   * wrapper depends on its shape/order.
-   * @returns {number[]}
+   * Tile observation centered on the player. The returned square has
+   * @param {number} [viewRadius=this.cfg.viewRadius] - tiles visible in
+   * each direction from the player
+   * @returns {number[][]}
    */
-  getObservation() {
+  getObservation(viewRadius = this.cfg.viewRadius) {
     const p = this.player;
-    const w = this.cols * this.tileSize;
-    const h = this.rows * this.tileSize;
-    // Normalized: position, velocity, on-ground flag, goal delta.
-    return [
-      p.x / w,
-      p.y / h,
-      p.vx / this.cfg.moveSpeed,
-      p.vy / this.cfg.maxFallSpeed,
-      p.onGround ? 1 : 0,
-      (this.goal.x - p.x) / w,
-      (this.goal.y - p.y) / h,
-    ];
+    if (!Number.isInteger(viewRadius) || viewRadius < 0) {
+      throw new RangeError("viewRadius must be a non-negative integer");
+    }
+
+    const centerCol = Math.floor(
+      (p.x + this.cfg.playerW / 2) / this.tileSize
+    );
+    const centerRow = Math.floor(
+      (p.y + this.cfg.playerH / 2) / this.tileSize
+    );
+    const size = viewRadius * 2 + 1;
+
+    return Array.from({ length: size }, (_, rowOffset) =>
+      Array.from({ length: size }, (_, colOffset) => {
+        if (rowOffset === viewRadius && colOffset === viewRadius) {
+          return TILE.SPAWN;
+        }
+
+        const row = centerRow + rowOffset - viewRadius;
+        const col = centerCol + colOffset - viewRadius;
+        if (row < 0 || col < 0 || row >= this.rows || col >= this.cols) {
+          return TILE.SOLID;
+        }
+        const tile = this.level.grid[row][col];
+        return tile === TILE.SPAWN ? TILE.EMPTY : tile;
+      })
+    );
   }
 
   /**
