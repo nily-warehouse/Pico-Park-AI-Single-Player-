@@ -1,4 +1,5 @@
 import { ACTION, TILE } from './gameEngine.js';
+import { createPlayerSprite } from './sprite.js';
 
 const COLORS = Object.freeze({
   empty: '#FFFFFF',
@@ -19,11 +20,12 @@ export class UIController {
    * @param {GameEngine} options.engine
    * @param {boolean} [options.interactive]
    */
-  constructor({ canvas, engine, interactive = false }) {
+  constructor({ canvas, engine, interactive }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.engine = engine;
     this.interactive = interactive;
+    this.playerSprite = createPlayerSprite();
 
     this.keys = new Set();
     this.running = false;
@@ -255,21 +257,7 @@ export class UIController {
   }
 
   _drawPlayer(player) {
-    const ctx = this.ctx;
-    const radius = Math.min(player.w, player.h) * 0.18;
-
-    ctx.fillStyle = COLORS.player;
-    this._roundedRect(player.x, player.y, player.w, player.h, {
-      topLeft: radius,
-      topRight: radius,
-      bottomRight: radius,
-      bottomLeft: radius,
-    });
-    ctx.fill();
-
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = COLORS.playerStroke;
-    ctx.stroke();
+    this.playerSprite.draw(this.ctx, player);
   }
 
   _drawStatusMessage(status) {
