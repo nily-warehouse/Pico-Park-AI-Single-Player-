@@ -1,6 +1,12 @@
 // Pure game logic. No DOM, no canvas, no assets, no rendering.
 // Deterministic, fixed-timestep. Exposes a Gym-like interface
 
+// ---------- Reward config ----------
+const TIME_BASE_REWARD = -2.0; // times 1/max-steps
+const WIN_REWARD = 10.0;
+const LOSE_REWARD = -10.0;
+const PROGRESS_REWARD_COEFFICIENT = 0.1;
+
 // ---------- Tile enum ----------
 export const TILE = Object.freeze({
   EMPTY: 0,
@@ -83,11 +89,9 @@ export class GameEngine {
    */
   step(action) {
     if (this.status !== "playing") {
-      // Episode already finished; return a no-op transition.
       return this._transition(0, this.status === "won", false);
     }
 
-    const previousX = this.player.x;
     this._applyAction(action);
     this._integratePhysics();
     this._resolveTileInteractions();
@@ -95,22 +99,24 @@ export class GameEngine {
     this.steps += 1;
 
     // ----- Reward shaping -----
-    let reward = -0.01; // small time penalty to encourage speed
+    let reward = TIME_BASE_REWARD / this.cfg.maxSteps; // small time penalty: wandering back and forth is net negative
     let terminated = false;
 
     if (this.status === "won") {
-      reward += 10.0;
+      reward += WIN_REWARD;
       terminated = true;
     } else if (this.status === "dead") {
-      reward -= 50.0;
+      reward += LOSE_REWARD;
       terminated = true;
     } else {
-      // Reward actual progress to the right, including while jumping.
-      reward += Math.max(0, this.player.x - previousX) * 1;
-
-      // Dense shaping: reward getting closer to the goal.
+      // Reward ONLY genuinely new progress toward the goal. Re-covering
+      // ground the agent has already reached earns nothing, so pacing
+      // left/right can't farm reward.
       const dist = this._distanceToGoal();
-      reward += (this._prevGoalDist - dist) * 0.1;
+      if (dist < this._bestGoalDist) {
+        reward += (this._bestGoalDist - dist) * PROGRESS_REWARD_COEFFICIENT;
+        this._bestGoalDist = dist;
+      }
       this._prevGoalDist = dist;
     }
 

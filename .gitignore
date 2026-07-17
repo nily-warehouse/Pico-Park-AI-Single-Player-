@@ -17,3 +17,10 @@ data/
 .DS_Store
 # vscode
 .vscode/
+
+# neat configs
+test/neat_config.txt
+notebook/neat_config.txt
+
+# ignore trained model
+*.pkl
