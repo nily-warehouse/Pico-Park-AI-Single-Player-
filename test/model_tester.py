@@ -154,6 +154,6 @@ def play(episodes:int, view_radius:int, level:int, model_dir:str):
 
 
 if __name__ == "__main__":
-    model_dir = input('Enter model path (pkl): ') # '../model/winner.pkl'
-    level = str(input('Enter model level: ')) # 1
+    model_dir = sys.argv[1]
+    level = int(sys.argv[2])
     play(episodes=1, view_radius=10, level=level, model_dir=model_dir)
