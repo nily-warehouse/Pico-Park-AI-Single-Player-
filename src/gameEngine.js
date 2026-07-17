@@ -153,6 +153,15 @@ export class GameEngine {
     // Move on X then resolve, move on Y then resolve (axis-separated
     // sweep keeps collision resolution simple and stable).
     this._moveAxis("x", p.vx);
+
+    // Keep a landed player pinned to the floor instead of letting gravity
+    // sink it into the tile before snapping it back each tick.
+    if (p.vy >= 0 && p.onGround && this._hasSolidGroundBelow()) {
+      p.vy = 0;
+      return;
+    }
+
+    p.onGround = false;
     this._moveAxis("y", p.vy);
   }
 
@@ -226,6 +235,25 @@ export class GameEngine {
     return this._tilesOverlapping().filter(
       (t) => this.level.grid[t.row][t.col] === TILE.SOLID
     );
+  }
+
+  _hasSolidGroundBelow() {
+    const p = this.player;
+    const s = this.tileSize;
+    const row = Math.floor((p.y + this.cfg.playerH) / s);
+    const c0 = Math.floor(p.x / s);
+    const c1 = Math.floor((p.x + this.cfg.playerW - 1) / s);
+
+    if (row < 0 || row >= this.rows) return false;
+
+    for (let col = c0; col <= c1; col += 1) {
+      if (col >= 0 && col < this.cols &&
+          this.level.grid[row][col] === TILE.SOLID) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   _findTileCenter(tileType) {
