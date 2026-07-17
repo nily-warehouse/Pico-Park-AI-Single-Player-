@@ -25,10 +25,13 @@
     // ...?lvl=1
     const selectedLevel = params.get('lvl');
 
-    import { level1, level2, level3 } from './levels.js'
+    import { level1, level2, level3, level4 } from './levels.js'
 
     let engine = NaN;
-    if (selectedLevel == '3') {
+    if (selectedLevel == '4') {
+      engine = new GameEngine(level4);
+    } 
+    else if (selectedLevel == '3') {
       engine = new GameEngine(level3);
     } 
     else if (selectedLevel == '2') {

@@ -18,8 +18,8 @@ class PicoParkEnv(gym.Env):
             raise TypeError("view_radius must be a non-negative integer")
         if view_radius < 0:
             raise ValueError("view_radius must be a non-negative integer")
-        if level not in [1, 2, 3]:
-            raise ValueError("possibe levels: 1, 2, 3")
+        if level not in [1, 2, 3, 4]:
+            raise ValueError("possibe levels: 1, 2, 3, 4")
 
         self.view_radius = int(view_radius)
         self.level = level

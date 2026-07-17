@@ -1,11 +1,13 @@
 import { GameEngine, ACTION_COUNT, TILE } from "../src/gameEngine.js";
-import { level1, level2, level3 } from "../src/levels.js";
+import { level1, level2, level3, level4 } from "../src/levels.js";
 
 const viewRadius = process.argv[2] === undefined ? 2 : Number(process.argv[2]);
 const levelNumber = process.argv[3] === undefined ? 1 : Number(process.argv[3]);
 
 let engine = NaN
-if (levelNumber == 3) {
+if (levelNumber == 4) {
+  engine = new GameEngine(level4, { viewRadius });
+} else if (levelNumber == 3) {
   engine = new GameEngine(level3, { viewRadius });
 } else if (levelNumber == 2) {
   engine = new GameEngine(level2, { viewRadius });
