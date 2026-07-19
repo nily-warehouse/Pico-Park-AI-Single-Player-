@@ -15,12 +15,14 @@ data/
 
 # macos
 .DS_Store
+
 # vscode
 .vscode/
 
 # neat configs
 test/neat_config.txt
 notebook/neat_config.txt
+*.neat_config_txt
 
 # ignore trained model
 *.pkl

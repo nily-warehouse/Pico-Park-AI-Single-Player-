@@ -2,10 +2,10 @@
 // Deterministic, fixed-timestep. Exposes a Gym-like interface
 
 // ---------- Reward config ----------
-const TIME_BASE_REWARD = -2.0; // times 1/max-steps
-const WIN_REWARD = 10.0;
-const LOSE_REWARD = -10.0;
-const PROGRESS_REWARD_COEFFICIENT = 0.1;
+const TIME_BASE_REWARD = -200.0; // times 1/max-steps
+const WIN_REWARD = 100.0;
+const LOSE_REWARD = 0;
+const PROGRESS_REWARD_COEFFICIENT = 1;
 
 // ---------- Tile enum ----------
 export const TILE = Object.freeze({
@@ -109,15 +109,11 @@ export class GameEngine {
       reward += LOSE_REWARD;
       terminated = true;
     } else {
-      // Reward ONLY genuinely new progress toward the goal. Re-covering
-      // ground the agent has already reached earns nothing, so pacing
-      // left/right can't farm reward.
-      const dist = this._distanceToGoal();
-      if (dist < this._bestGoalDist) {
-        reward += (this._bestGoalDist - dist) * PROGRESS_REWARD_COEFFICIENT;
-        this._bestGoalDist = dist;
+      // rewarding bassed on moving to right on X-axis
+      if (this.player.x > this._bestX) {
+        reward += (this.player.x - this._bestX) * PROGRESS_REWARD_COEFFICIENT;
+        this._bestX = this.player.x;
       }
-      this._prevGoalDist = dist;
     }
 
     const truncated = !terminated && this.steps >= this.cfg.maxSteps;
