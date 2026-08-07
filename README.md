@@ -11,7 +11,7 @@ browser-visible model playback.
 
 A YouTube video for this project:
 
-**YouTube:** [Watch the project video](YOUR_YOUTUBE_VIDEO_URL)
+**YouTube:** [Watch the project video](https://youtu.be/MKNVsa0oqVI)
 
 ## Features
 
